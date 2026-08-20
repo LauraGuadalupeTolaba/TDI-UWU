@@ -1,0 +1,71 @@
+a)
+Procedimiento de la verificación de la inecuación de Kraft-McMillan:
+- Obtuve las longitudes de cada palabra.
+- Calculé r como el tamaño del alfabeto del código (número de símbolos distintos usados en las palabras).
+- Calculé la sumatoria de Kraft como la sumatoria de 1/r^l, donde l es la longitud de cada palabra.
+- Esta sumatoria me dio 1, es decir que se cumple la inecuación.
+
+Análisis:
+- Que me haya dado 1 quiere decir que con ésas longitudes existe como mínimo un código instantaneo, y por ende, unívoco.
+- Esto no indica que el código en cuestión sea instantaneo o unívoco.
+
+b)
+Explicación del procedimiento de la clasificación del código:
+- Primero verifiqué que si era singular.
+- Para verificar si el código era singular, comparé la cantidad de palabras código con la cantidad de palabras código distintas. Como en este caso son iguales, el código no es singular.
+- Luego verifiqué si era instantáneo (puede serlo ya que no es singular):
+- Verifiqué si alguna palabra código era prefijo de otra y como ninguna lo fue, concluí en que el código es instantáneo.
+
+Análisis:
+- El código no es singular, es instantáneo y por lo tanto es unívocamente decodificable, por lo que se puede decodificar sin necesidad de mirar símbolos futuros.
+
+c)
+Procedimiento de obtención de la entropía a través del mensaje codificado:
+- Conté la frecuencia de cada palabra código recorriendo el mensaje.
+- Normalicé las frecuencias dividiendo por el total (longitud del mensaje) para obtener probabilidades.
+- Y finalmente calculé la entropía como la sumatoria de p * log2(1/p) (siendo p las probabilidades).
+- De este proceso también obtuve las probabilidades de aparición de los símbolos de la fuente.
+
+Análisis:
+- Que la entropía me haya dado de 2 bits indica que los símbolos del mensaje aportan en promedio 2 bits de información.
+
+d)
+Procedimiento de obtensión de la entropía de la extensión de orden 3:
+- Primero obtuve recursivamente las probabilidades del orden anterior usando todas las combinaciones posibles multiplicando cada probabilidad del orden anterior por cada probabilidad base (de orden 1) obteniendo así las probabilidades de la extensión de orden 3.
+- Y luego para calcular ya la entropía empecé obteniendo el tamaño del alfabeto del código (r).
+- Calculé la información de cada símbolo usando log2(1/p) y las multipliqué por la probabilidad correspondiente.
+- Y finalmente sumé todos esos términos para obtener la entropía H = sumatoria de p log2(1/p) siendo p las probabilidades.
+
+Análisis:
+- Que la entropía me haya dado de 6 bits indica que los símbolos del mensaje aportan en promedio 6 bits de información.
+- Es coherente que me de el triple de la entropía de la fuente ya que el orden es 3 y la entropía de una extensión de orden n se calcula como la entropía de la fuente por el orden.
+
+e)
+Explicación del procedimiento de obtención del código binario óptimo para la extensión de orden 3:
+- Utilicé el algoritmo de Huffman que es un método de obtención de un código binario instantáneo óptimo a partir de las probabilidades de los símbolos que calculé anteriormente.
+
+Algoritmo de Huffman:
+- Parte de un conjunto de nodos, cada uno asociado a una probabilidad y a los símbolos que representa (al principio solo a un símbolo).
+- Se ordenan los nodos de mayor a menor probabilidad.
+- En cada paso se seleccionan los dos nodos de menor probabilidad y se unen en un nodo padre cuya probabilidad es la suma de ambas.
+- A los símbolos del primer nodo se les antepone un bit (en este caso 0) y a los del segundo otro bit (en este caso 1).
+- Se repite la fusión hasta que todos los símbolos forman parte de un único nodo, momento en el cual cada símbolo tiene asociada su palabra código.
+- El resultado es el código de Huffman correspondiente, con longitudes de palabra acordes a las probabilidades, es decir, palabras más cortas para los símbolos más probables.
+
+Análisis:
+- Las palabras código obtenidas son todas de la misma longitud debido a que todos los símbolos de la extensión tienen la misma probabilidad de aparición.
+
+f)
+Explicación del procedimiento de cálculo de la longitud media y el rendimiento:
+Aclaración: los procedimientos son los mismos sin importar si es para la extensión o no, lo único que cambia son las probabilidades que se usan para calcular la longitud media.
+
+Longitud media:
+- Obtuve las longitudes de cada palabra, multipliqué cada longitud por la probabilidad correspondiente y sumé todo.
+
+Rendimiento:
+- Lo calculé como la división entre la entropía y la longitud media (de la extensión correspondiente) resultando el rendimiento. El procedimiento de obtención de la entropía y la longitud media ya fueron explicados previamente.
+
+Análisis:
+- En ambos casos (para las dos extensiones) la longitud media dió igual que la entropía, lo que indica que el código es lo más compacto posible según el primer teorema de Shannon.
+- El rendimiento dió 1, lo que indica que se llegó al límite teórico de compresión sin pérdida establecido por el Primer Teorema de Shannon, la eficiencia es óptima y no hay redundancia, es decir, que el 100% de la inrofmación es útil.
+- No se logró tener un mejor rendimiento con la extensión de orden 3 debido a que ya se llegó al límite.

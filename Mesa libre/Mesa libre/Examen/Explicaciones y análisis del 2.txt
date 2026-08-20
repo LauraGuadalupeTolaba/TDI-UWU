@@ -1,0 +1,116 @@
+a)
+Explicación del procedimiento de decodificación del mensaje:
+- Convertí el mensaje de entrada en un `bytearray` para poder analizarlo.
+- Construí una matriz de bits a partir del bytearray y verifiqué primero la coherencia de los bits de paridad cruzada (fila y columna de control).
+- Revicé la paridad de cada fila y columna para detectar si existía un error, en este caso encontré uno, localicé su posición mediante la intersección entre la fila y la columna con paridad incorrecta.
+- Corregí ese bit usando una operación XOR.
+- Y finalmente, reconstruí el mensaje original extrayendo cada byte sin su bit de paridad.
+
+Análisis:
+- El mensaje se pudo decodificar debido a que solamente tuvo un error, el cual se pudo corregir gracias a las paridades.
+
+b)
+Procedimiento de obtención de la matriz de la fuente:
+- Primero pase el mensaje decodificado (ok) a su representación en una cadena binaria para obtener la entrada al canal.
+- Luego obtuve los alfabetos ordenados de entrada y salida.
+- Inicialicé una matriz de ceros con filas para cada símbolo de entrada y columnas para cada símbolo de salida.
+- Recorrí ambas secuencias de forma paralela y fuí sumando recuentos en la celda correspondiente (en la matriz) a cada par observado y conté la cantidad de ocurrencias por símbolo de entrada.
+- Normalicé cada fila dividiéndola por la cantidad de ocurrencias de su símbolo de entrada correspondiente para obtener las probabilidades condicionales.
+- Con esas probabilidades conseguí la matriz que representa P(salida/entrada).
+
+c)
+Explicación del procedimiento de cálculo de la equivocación, pérdida e información mutua:
+
+Equivocación:
+- Calculé las probabilidades de salida y las entropías a-posteriori por cada salida. Luego explico cómo calculé esto.
+- Multipliqué cada entropía por la probabilidad de su salida y sumé todo.
+- El resultado es la equivocación H(A/B).
+
+Pérdida:
+- Para cada entrada de la matriz del canal calculé las entropías.
+- Multipliqué cada valor por la probabilidad a-priori correspondiente.
+- Sumé todos los productos para obtener la perdida H(B/A).
+
+Información mutua:
+- Obtengo la entropia a-priori y la equivocacion y las resto.
+
+Probabilidades de salida:
+- Partiendo de la matriz y las probabilidades a-priori, para cada columna (salida) de la matriz, calculé la sumatoria de todas las probabilidades condicionales (de esa columna) por sus probabilidades a-priori correspondientes, obteniendo las probabilidades de salida.
+
+Entropías a-posteriori:
+- Obtuve la matriz de probabilidades a-posteriori. Luego explico cómo.
+- Para cada salida calculé la entropía (p * log2(1/p)) usando las probabilidades a-posteriori obtenidas.
+
+Matriz de probabilidades a-posteriori:
+- Calculé las probabilidades de salida de cada símbolo (explicado anteriormente).
+- Para cada combinación de entrada y salida apliqué P(entrada/salida) = P(salida/entrada) * P(entrada) / P(salida), evitando divisiones por cero y guardandolas en una nueva matriz.
+- Esa matriz que obtuve es la de probabilidades a-posteriori.
+
+Análisis:
+Información mutua: mide cuánta información comparten A y B, es decir, cuánto saber una reduce la incertidumbre sobre la otra.
+- Solo 0.0111 bits se transmiten de forma efectiva a través del canal.
+- Es muy poca información en relación a la equivocación y perdida. Esto me dice que conocer la salida o la entrada no ayuda mucho para conocer la otra variable.
+
+Equivocación: es la incertidumbre que queda sobre la entrada al conocer la salida.
+- La equivocación vale 0.9888 y la entropía a-priori (información mutua + equivocación) vale 0.9999 bits, es decir, que al conocer la salida, todavía quedan 0.9888 bits, que es la gran mayor parte de la incertidumbre sobre cuál fue la entrada.
+
+Perdida: es la incertidumbre que queda sobre la salida al conocer la entrada.
+- La pérdida vale 0.9558 bits y la entropía de la salida (información mutua + pérdida) vale 0.9669 bits, es decir, que al conocer la entrada, todavía quedan 0.9558 bits, que es la gran mayor parte de la incertidumbre sobre cuál fue la salida.
+
+Todo esto me dice que el canal no es bueno.
+
+d)
+Explicación del procedimiento de cálculo de la capacidad del canal y la probabilidad de error:
+
+Capacidad del canal:
+- Utilicé la fromula para un canal BSC.
+- Inicialicé p (probabilidad) en 0 y avancé en pasos de 0.001 hasta llegar a p=1.
+- Para cada valor de p calculé la información mutua del canal buscando la máxima.
+- Guardé la máxima información obtenida y el valor de p que la produce.
+- Así obtuve la capacidad (información mutua máxima) y la distribución de probabilidad correspondiente.
+
+Probabilidad de error:
+- Calculé las probabilidades de las salidas del canal.
+- Para cada salida, obtuve las probabilidades a-posteriori de todas las entradas.
+- La probabilidad de error condicional es 1 menos la mayor probabilidad a-posteriori de esa salida.
+- Multipliqué cada una de esas probabilidades condicionales por la probabilidad de la salida correspondiente y sumé todo obteniendo la probabilidad global de error.
+
+Análisis:
+Capacidad del canal: es la máxima cantidad de información que se puede transmitir a través del canal de forma efectiva.
+- La capacidad del canal es de 0.0111 bits, lo que me dice que esta bastante limitado.
+- El ideal sería que estuviera lo más cerca de 1 bit posible.
+- Los valores de probabilidades a-priori que maximizan la capacidad son 0.5050 y 0.4950.
+
+Probabilidad de error: es la probabilidad de que al transmitir un símbolo a través del canal, se reciba un símbolo diferente.
+- La probabilidad de error es de 0.4383, lo que me dice que es bastante alta, ya que hay una probabilidad de que casi la mitad de símbolos recibidos sean diferentes al símbolo transmitido.
+
+e)
+Primero obtuve la matriz de transición de la siguiente forma:
+- Extrage los símbolos únicos de la cadena y los ordené.
+- Recorrí la cadena analizando pares consecutivos de símbolos (símbolo anterior y siguiente).
+- Conté cuántas veces aparece cada transición.
+- Dividí cada conteo por la cantidad de veces que aparecí el símbolo anterior para obtener probabilidades.
+- Devolví el alfabeto y la matriz de transición armada con las probabilidades obtenidas.
+
+Luego verifiqué si la matriz obtenida tenía memoria:
+- Recorrí cada columna de la matriz y calculé la diferencia entre el máximo y mínimo valor.
+- Como esa diferencia superó la tolerancia 0.001, la fuente tiene memoria.
+
+Datos a destacar:
+- Una fuente sin memoria tiene transiciones uniformes (todos los valores iguales en cada columna).
+- Una fuente con memoria tiene transiciones distintas (los valores varian según el símbolo anterior).
+
+f)
+Procedimiento de obtención de la entropía de la fuente:
+- Obtuve el vector estacionario.
+- Para cada estado i calculé la entropía condicional asociada a las probabilidades de transición desde i.
+- Multipliqué cada entropía condicional por la probabilidad estacionaria del estado i y sumé todo.
+
+Procedimiento de obtención del vector estacionario:
+- Inicialicé el vector con distribución uniforme [1/n,...].
+- Iteré: calculé el nuevo vector multimplicando la matriz de transición por el vector anterior.
+- Comparé el vector actual con el anterior elemento a elemento y si alguna diferencia superaba la tolerancia, calculaba un nuevo vector y luego vuelvía a comparar hasta que la diferencia máxima era menor que la tolerancia.
+- Cuando la diferencia máxima es menor que la tolerancia considero que convergió y devuelvo el vector estacionario.
+
+Análisis:
+Los símbolos del canal aportan en promedio casi un bit de información.
